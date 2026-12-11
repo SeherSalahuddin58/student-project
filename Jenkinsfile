@@ -28,13 +28,13 @@ pipeline {
         stage('Test') {
             steps {
                 sh '''
-                  for i in $(seq 1 20); do
-                    if curl -sf http://host.docker.internal:5000/health; then
-                      echo "Backend OK"; exit 0
+                  for i in $(seq 1 30); do
+                    if curl -sf http://host.docker.internal:5000/health && curl -sf http://host.docker.internal/api/public/stats; then
+                      echo "Backend + Frontend OK"; exit 0
                     fi
                     sleep 3
                   done
-                  echo "Backend health check FAILED"; exit 1
+                  echo "Health check FAILED"; exit 1
                 '''
             }
         }

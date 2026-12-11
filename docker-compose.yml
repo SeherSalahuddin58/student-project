@@ -6,13 +6,23 @@ services:
       MYSQL_DATABASE: students
     volumes:
       - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   backend:
     build: ./backend
+    environment:
+      APP_VERSION: ${BUILD_NUMBER:-local}
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-in-production}
     ports:
       - "5000:5000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    restart: unless-stopped
 
   frontend:
     build: ./frontend
@@ -20,6 +30,7 @@ services:
       - "80:80"
     depends_on:
       - backend
+    restart: unless-stopped
 
 volumes:
   dbdata:

@@ -1,37 +1,48 @@
-# Student Management System (DevOps Project)
+# Student Management System - DevOps Project (v4)
 
-3 containers: frontend (Nginx), backend (Flask), db (MySQL) + 1 Jenkins container.
+Containers: frontend (Nginx), backend (Flask API), db (MySQL) + Jenkins (CI/CD).
 
-## 1. App local chalana
+## Website
+- Home page with sliding banner, portal cards, live statistics
+- Sliding Sign In / Sign Up panel
+- 3 portals (same colour theme): Admin, Teacher, Student
+
+### Demo accounts (created automatically on first start)
+| Portal  | Email               | Password    |
+|---------|---------------------|-------------|
+| Admin   | admin@school.com    | admin123    |
+| Teacher | teacher@school.com  | teacher123  |
+| Student | student@school.com  | student123  |
+
+Other demo users: imran@school.com (teacher, password teacher123),
+ayesha@school.com, hina@school.com, hamza@school.com ... (students, password student123).
+New students and teachers can register from the Sign Up page. Admin accounts cannot self-register.
+
+## 1. Run locally
+    docker compose down -v        # needed when upgrading from an older version
     docker compose up -d --build
-Browser: http://localhost
+Open http://localhost (wait about 40 seconds on first start while MySQL initialises)
 
-## 2. GitHub par push
+## 2. Push to GitHub
     git init
     git add .
-    git commit -m "first commit"
+    git commit -m "Student Management System v4"
     git branch -M main
     git remote add origin https://github.com/<USERNAME>/student-project.git
     git push -u origin main
 
-## 3. Jenkins chalana
-(Pehle app wala compose band kar den ya ports free rakhein: Jenkins 8080 use karta hai)
+## 3. Jenkins
     cd jenkins
     docker compose up -d --build
     docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
-Browser: http://localhost:8080 -> password daalen -> "Install suggested plugins".
+Open http://localhost:8080 and install the suggested plugins.
 
 ## 4. Pipeline job
 - New Item -> Pipeline
-- Definition: "Pipeline script from SCM" -> Git -> apna GitHub repo URL -> Branch: main
-- Script Path: Jenkinsfile
-- Save -> Build Now
+- Definition: Pipeline script from SCM -> Git -> your repo URL -> branch main
+- Script Path: Jenkinsfile -> Save -> Build Now
+Jenkinsfile polls GitHub every 2 minutes (pollSCM). Push any change and a new build starts.
+The build number is shown in the sidebar footer of every portal.
 
-## 5. Auto trigger
-Jenkinsfile me pollSCM laga hai, har 2 minute me GitHub check hota hai.
-Test: index.html me title badlo -> git push -> Jenkins khud build nikalega.
-
-Note: Test stage me host.docker.internal use hua hai. Linux par agar fail ho to
-jenkins/docker-compose.yml me yeh add karein:
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+## Production note
+Change SECRET_KEY (docker-compose.yml) and the demo passwords before any real use.
