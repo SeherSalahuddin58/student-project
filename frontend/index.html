@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Student Management</title>
+  <style>
+    body { font-family: Arial; max-width: 600px; margin: 40px auto; }
+    input, button { padding: 8px; margin: 4px; }
+    li { margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <h2>Student Management System</h2>
+  <input id="name" placeholder="Name">
+  <input id="course" placeholder="Course">
+  <button onclick="addStudent()">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+    const API = "http://localhost:5000/students";
+
+    async function load() {
+      const res = await fetch(API);
+      const data = await res.json();
+      document.getElementById("list").innerHTML = data.map(s =>
+        `<li>${s.name} - ${s.course}
+         <button onclick="del(${s.id})">Delete</button></li>`).join("");
+    }
+
+    async function addStudent() {
+      const name = document.getElementById("name").value;
+      const course = document.getElementById("course").value;
+      if (!name || !course) return;
+      await fetch(API, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({name, course})
+      });
+      document.getElementById("name").value = "";
+      document.getElementById("course").value = "";
+      load();
+    }
+
+    async function del(id) {
+      await fetch(API + "/" + id, {method: "DELETE"});
+      load();
+    }
+    load();
+  </script>
+</body>
+</html>
